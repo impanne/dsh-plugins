@@ -16,6 +16,6 @@
   },
   "scripts": {
     "verify": "npm run verify --workspaces --if-present",
-    "pack:dry": "npm pack --dry-run --workspace plugins/dsh-pure-quota-dock"
+    "pack:dry": "npm pack --dry-run --workspaces"
   }
 }
