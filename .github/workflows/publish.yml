@@ -1,0 +1,39 @@
+name: publish
+
+# Publishes plugins/dsh-pure-quota-dock to npm when a GitHub Release is published.
+# The release tag must be `v<version>` of plugins/dsh-pure-quota-dock/package.json
+# (checked by scripts/assert-release.mjs), so a stray tag can never ship the wrong build.
+# Auth: repository secret NPM_TOKEN (granular access token). id-token write enables --provenance.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v0.3.0). Leave empty to publish the current package version."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Assert release tag matches package version
+        run: node scripts/assert-release.mjs "${{ inputs.tag || github.event.release.tag_name }}"
+      - run: npm run verify
+      - name: Pack preview (what will be published)
+        run: npm run pack:dry
+      - name: Publish
+        run: npm publish --workspace plugins/dsh-pure-quota-dock --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

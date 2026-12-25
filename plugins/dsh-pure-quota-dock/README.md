@@ -35,7 +35,7 @@ DeepSeek Harness（DSH）插件：在输入框（composer）下方用一枚「�
 
 药丸里的供应商图标是各厂商的商标，仅用于标识供应商，来源与许可见
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)：Lobe Icons（MIT）、Simple Icons（CC0-1.0）、
-asvg.app（ZCode）。`icons/SOURCES.json` 记录每个图标的上游包、版本与文件，`npm run verify` 可核验
+ZCode 官网页头 logo（仅用于标识供应商）。`icons/SOURCES.json` 记录每个图标的上游包、版本与文件，`npm run verify` 可核验
 内联数据与来源文件一致。
 
 ## 许可证
