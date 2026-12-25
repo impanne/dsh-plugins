@@ -46,6 +46,13 @@ jobs:
           # that npm would prefer over the OIDC exchange.
       - name: Upgrade npm for trusted publishing (needs >= 11.5.1)
         run: npm install -g npm@^11.15.0
+      - name: Check that this job can request an OIDC token (needs the id-token write permission)
+        run: |
+          if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || [ -z "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]; then
+            echo "::error::ACTIONS_ID_TOKEN_REQUEST_URL/TOKEN are not set, so the job has no id-token: write permission and trusted publishing cannot authenticate."
+            exit 1
+          fi
+          echo "OIDC request credentials are present."
       - name: Resolve release tag to a plugin and check its version
         id: resolve
         run: |
@@ -54,6 +61,25 @@ jobs:
       - run: npm run verify
       - name: Pack preview (what will be published)
         run: npm pack --dry-run --workspace "${{ steps.resolve.outputs.plugin }}"
+      # npm never surfaces why an OIDC exchange failed (lib/utils/oidc.js swallows the error and
+      # publish falls back to token auth -> ENEEDAUTH), so ask the registry here and print its answer.
+      - name: Probe the npm trusted-publishing exchange (identity claims + registry answer, no secrets)
+        env:
+          PACKAGE_DIR: ${{ steps.resolve.outputs.plugin }}
+        run: |
+          name=$(node -p "require('./$PACKAGE_DIR/package.json').name")
+          out="${RUNNER_TEMP:-/tmp}/npm-oidc-exchange.json"
+          id_token=$(curl -fsSL -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=npm:registry.npmjs.org" \
+            | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).value') || { echo "::warning::GitHub did not return an OIDC token"; exit 0; }
+          echo "OIDC identity npm will see:"
+          ID_TOKEN="$id_token" node -e 'const c = JSON.parse(Buffer.from(process.env.ID_TOKEN.split(".")[1], "base64url").toString("utf8")); for (const k of ["sub", "repository", "workflow", "job_workflow_ref", "environment", "ref", "run_id"]) if (c[k] !== undefined) console.log(`  ${k}=${c[k]}`)'
+          code=$(curl -sS -o "$out" -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $id_token" -H 'Content-Type: application/json' -d '{}' \
+            "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/$name")
+          echo "OIDC exchange for $name -> HTTP $code"
+          node -e 'const b = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); console.log(b.token ? "  exchange OK: npm accepted this workflow identity (token redacted)" : "  " + JSON.stringify(b))' "$out"
+          rm -f "$out"
       - name: Publish (trusted publishing)
         run: npm publish --workspace "${{ steps.resolve.outputs.plugin }}" --provenance --access public
 
