@@ -60,9 +60,20 @@ npm run pack:dry      # 预览各插件将要打进 npm 包的文件清单
    解析 tag 并校验版本（[scripts/resolve-release.mjs](scripts/resolve-release.mjs)，不匹配直接失败、不发包）→
    `npm run verify` → `npm pack --dry-run --workspace plugins/<name>` → `npm publish --provenance`。
 
-一次性准备：在仓库 *Settings → Secrets and variables → Actions* 添加 `NPM_TOKEN`
-（npmjs.com → Access Tokens → Granular Access Token，读写权限）。
-需要补发时可在 *Actions → publish → Run workflow* 手动触发并填入同一个 tag（只有一个插件时也可留空）。
+#### 发布身份：npm Trusted Publishing（OIDC，仓库里不存 npm token）
+
+工作流用 GitHub Actions 的 OIDC 身份向 npm 换取一次性发布凭证。每个插件登记一次
+（前提：**包已经存在于 npm**）——npmjs.com 上该包的 *Settings* → *Trusted publishing* → GitHub Actions，
+填 `impanne` / `dsh-plugins` / `publish.yml` / Environment `npm`；或在本地执行等价命令
+（npm ≥ 11.15、已 `npm login`、账号已开 2FA）：
+`npm trust github <name> --file=publish.yml --repository=impanne/dsh-plugins --environment=npm --allow-publish`。
+
+新插件的**第一个版本**还没有包可登记：临时在仓库 *Settings → Secrets and variables → Actions* 放一个
+`NPM_TOKEN`（Granular Access Token，Read and write、勾选 Bypass 2FA、短有效期），
+用 *Actions → publish → Run workflow* 填入 tag 并选 `auth = token` 发出去；随后登记 Trusted Publishing，
+删除 `NPM_TOKEN` 并在 npm 上撤销该 token（npm 公告的目标日期 2027-02-28 起不再接受 bypass-2FA token 直接发布）。
+
+需要补发时可在 *Actions → publish → Run workflow* 手动触发并填入 tag（只有一个插件时也可留空），默认走 Trusted Publishing。
 
 备用：本地手动发包 `npm publish --workspace plugins/<name>`（需先 `npm login`）。
 

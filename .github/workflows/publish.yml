@@ -5,7 +5,12 @@ name: publish
 #   <plugin>@v<version>   e.g. dsh-pure-quota-dock@v0.3.0   (plugin = directory under plugins/)
 #   v<version>            accepted only while the repository has a single plugin
 # scripts/resolve-release.mjs enforces this, so a stray tag can never ship the wrong build.
-# Auth: repository secret NPM_TOKEN (granular access token). id-token write enables --provenance.
+#
+# Auth: npm trusted publishing (OIDC). The job identity (repository impanne/dsh-plugins,
+# workflow publish.yml, environment `npm`) is registered on the npm package's settings page;
+# npm swaps the GitHub OIDC token for a short-lived publish credential, so no npm token is stored.
+# Trusted publishing needs npm >= 11.5.1 on Node >= 22.14; the runner's bundled npm is older,
+# hence the explicit npm upgrade. `id-token: write` is what lets npm mint the credential.
 on:
   release:
     types: [published]
@@ -15,6 +20,12 @@ on:
         description: "Release tag to publish, e.g. dsh-pure-quota-dock@v0.3.0. Leave empty only with a single plugin."
         required: false
         type: string
+      auth:
+        description: "oidc = trusted publishing (default). token = NPM_TOKEN secret; only for bootstrapping a brand-new package, which cannot have a trusted publisher yet."
+        required: false
+        type: choice
+        options: [oidc, token]
+        default: oidc
 
 permissions:
   contents: read
@@ -22,6 +33,34 @@ permissions:
 
 jobs:
   publish:
+    # Every release, plus manual runs that did not opt into the token path.
+    if: ${{ github.event_name == 'release' || inputs.auth != 'token' }}
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          # No registry-url here on purpose: it writes an .npmrc with an _authToken placeholder
+          # that npm would prefer over the OIDC exchange.
+      - name: Upgrade npm for trusted publishing (needs >= 11.5.1)
+        run: npm install -g npm@^11.15.0
+      - name: Resolve release tag to a plugin and check its version
+        id: resolve
+        run: |
+          plugin=$(node scripts/resolve-release.mjs "${{ inputs.tag || github.event.release.tag_name }}")
+          echo "plugin=$plugin" >> "$GITHUB_OUTPUT"
+      - run: npm run verify
+      - name: Pack preview (what will be published)
+        run: npm pack --dry-run --workspace "${{ steps.resolve.outputs.plugin }}"
+      - name: Publish (trusted publishing)
+        run: npm publish --workspace "${{ steps.resolve.outputs.plugin }}" --provenance --access public
+
+  publish-with-token:
+    # Bootstrap only: npm registers a trusted publisher only after the package exists, so the
+    # very first version of a new plugin goes out with a short-lived token passed as NPM_TOKEN.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.auth == 'token' }}
     runs-on: ubuntu-latest
     environment: npm
     steps:
@@ -33,12 +72,12 @@ jobs:
       - name: Resolve release tag to a plugin and check its version
         id: resolve
         run: |
-          plugin=$(node scripts/resolve-release.mjs "${{ inputs.tag || github.event.release.tag_name }}")
+          plugin=$(node scripts/resolve-release.mjs "${{ inputs.tag }}")
           echo "plugin=$plugin" >> "$GITHUB_OUTPUT"
       - run: npm run verify
       - name: Pack preview (what will be published)
         run: npm pack --dry-run --workspace "${{ steps.resolve.outputs.plugin }}"
-      - name: Publish
+      - name: Publish (token)
         run: npm publish --workspace "${{ steps.resolve.outputs.plugin }}" --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
