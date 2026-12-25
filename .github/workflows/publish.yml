@@ -1,8 +1,10 @@
 name: publish
 
-# Publishes plugins/dsh-pure-quota-dock to npm when a GitHub Release is published.
-# The release tag must be `v<version>` of plugins/dsh-pure-quota-dock/package.json
-# (checked by scripts/assert-release.mjs), so a stray tag can never ship the wrong build.
+# Publishes ONE plugin to npm when its GitHub Release is published.
+# The release tag selects the plugin and must match its version:
+#   <plugin>@v<version>   e.g. dsh-pure-quota-dock@v0.3.0   (plugin = directory under plugins/)
+#   v<version>            accepted only while the repository has a single plugin
+# scripts/resolve-release.mjs enforces this, so a stray tag can never ship the wrong build.
 # Auth: repository secret NPM_TOKEN (granular access token). id-token write enables --provenance.
 on:
   release:
@@ -10,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to publish (e.g. v0.3.0). Leave empty to publish the current package version."
+        description: "Release tag to publish, e.g. dsh-pure-quota-dock@v0.3.0. Leave empty only with a single plugin."
         required: false
         type: string
 
@@ -28,12 +30,15 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - name: Assert release tag matches package version
-        run: node scripts/assert-release.mjs "${{ inputs.tag || github.event.release.tag_name }}"
+      - name: Resolve release tag to a plugin and check its version
+        id: resolve
+        run: |
+          plugin=$(node scripts/resolve-release.mjs "${{ inputs.tag || github.event.release.tag_name }}")
+          echo "plugin=$plugin" >> "$GITHUB_OUTPUT"
       - run: npm run verify
       - name: Pack preview (what will be published)
-        run: npm run pack:dry
+        run: npm pack --dry-run --workspace "${{ steps.resolve.outputs.plugin }}"
       - name: Publish
-        run: npm publish --workspace plugins/dsh-pure-quota-dock --provenance --access public
+        run: npm publish --workspace "${{ steps.resolve.outputs.plugin }}" --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
