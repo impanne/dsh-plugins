@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <rect width="640" height="300" rx="20" fill="#f3f5f9"/>
+  <rect x="88" y="48" width="464" height="110" rx="18" fill="#ffffff" stroke="#b7c3d2" stroke-width="2"/>
+  <rect x="112" y="78" width="220" height="10" rx="5" fill="#d6dde7"/>
+  <rect x="112" y="104" width="140" height="8" rx="4" fill="#e0e5ed"/>
+  <g transform="translate(112 198)">
+    <rect width="168" height="28" rx="8" fill="#eef2f7"/>
+    <circle cx="16" cy="14" r="7" fill="none" stroke="#c5cedb" stroke-width="2"/>
+    <path d="M16 7a7 7 0 1 1-4.95 2.05" fill="none" stroke="#4b7bec" stroke-width="2" stroke-linecap="round"/>
+    <text x="30" y="18" font-family="Segoe UI, sans-serif" font-size="12" fill="#5b6b7c">ZCode · Pro · 5h 69%</text>
+  </g>
+  <rect x="292" y="204" width="120" height="16" rx="8" fill="#e7edf5"/>
+  <rect x="424" y="204" width="96" height="16" rx="8" fill="#e7edf5"/>
+</svg>

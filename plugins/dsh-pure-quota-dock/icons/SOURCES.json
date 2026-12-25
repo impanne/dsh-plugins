@@ -1,0 +1,120 @@
+{
+  "notes": [
+    "Provenance of every brand mark inlined in client.js (const ICONS).",
+    "Each file in icons/ is an unmodified copy of the upstream SVG named in `source`; client.js carries only its viewBox and path data.",
+    "`npm run verify` (scripts/check-icons.mjs) fails when an inlined icon stops matching its file, when a key has no entry here, or when icons/ contains an unreferenced file.",
+    "Lobe Icons files: MIT, Copyright (c) 2023 LobeHub. Simple Icons: CC0-1.0. Full texts: ../THIRD-PARTY-NOTICES.md."
+  ],
+  "icons": {
+    "cursor": {
+      "file": "cursor.svg",
+      "brand": "Cursor",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/cursor.svg"
+    },
+    "openai": {
+      "file": "openai.svg",
+      "brand": "OpenAI",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/openai.svg"
+    },
+    "codex": {
+      "file": "codex.svg",
+      "brand": "Codex",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/codex.svg"
+    },
+    "githubcopilot": {
+      "file": "githubcopilot.svg",
+      "brand": "GitHub Copilot",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/githubcopilot.svg"
+    },
+    "copilot": {
+      "file": "githubcopilot.svg",
+      "brand": "GitHub Copilot",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/githubcopilot.svg",
+      "comment": "alias of githubcopilot (ICON_ALIASES maps copilot -> githubcopilot)"
+    },
+    "workbuddy": {
+      "file": "workbuddy.svg",
+      "brand": "WorkBuddy",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/workbuddy.svg"
+    },
+    "qoder": {
+      "file": "qoder.svg",
+      "brand": "Qoder",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/qoder.svg"
+    },
+    "zcode": {
+      "file": "zcode-logomark-mono.svg",
+      "brand": "ZCode (Z.ai)",
+      "source": "asvg.app",
+      "license": "no license statement found on asvg.app; mark belongs to Z.ai (Zhipu). The official zai-org/ZCode repository is Apache-2.0 and ships its own logo assets.",
+      "url": "https://asvg.app/assets/svg/zcode/zcode-logomark-mono.svg",
+      "sha256": "f35601dc935490f609317f98f55bf2d2df6adec88be9ea10ac137faa31b625e2",
+      "verified": "2026-12-25"
+    },
+    "zai": {
+      "file": "zai.svg",
+      "brand": "Z.ai",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/zai.svg",
+      "comment": "currently unreachable: ICON_ALIASES maps zai -> zhipu"
+    },
+    "claude": {
+      "file": "claude.svg",
+      "brand": "Claude",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/claude.svg"
+    },
+    "deepseek": {
+      "file": "deepseek.svg",
+      "brand": "DeepSeek",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/deepseek.svg"
+    },
+    "zhipu": {
+      "file": "zhipu.svg",
+      "brand": "Zhipu / BigModel",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/zhipu.svg"
+    },
+    "qwen": {
+      "file": "qwen.svg",
+      "brand": "Qwen",
+      "source": "@lobehub/icons-static-svg@1.86.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.86.0/icons/qwen.svg",
+      "comment": "Lobe Icons replaced the Qwen glyph between 1.86.0 and 1.96.0; the inlined mark is the earlier one (path data identical in every sampled release 1.10.0-1.86.0), so the source is pinned to 1.86.0."
+    },
+    "chatglm": {
+      "file": "chatglm.svg",
+      "brand": "ChatGLM",
+      "source": "@lobehub/icons-static-svg@1.107.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/chatglm.svg"
+    },
+    "minimax": {
+      "file": "minimax.svg",
+      "brand": "MiniMax",
+      "source": "simple-icons@16.41.0",
+      "license": "CC0-1.0",
+      "url": "https://cdn.jsdelivr.net/npm/simple-icons@16.41.0/icons/minimax.svg"
+    }
+  }
+}

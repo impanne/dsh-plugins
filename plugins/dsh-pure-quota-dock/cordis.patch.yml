@@ -1,0 +1,4 @@
+# dsh-pure series: UI-only. This plugin registers no tools, skills, prompts or presets.
+- insert:
+    - id: pure-quota-dock
+      name: dsh-pure-quota-dock

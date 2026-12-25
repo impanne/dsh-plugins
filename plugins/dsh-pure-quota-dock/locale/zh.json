@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "供应商额度状态栏",
+    "description": "在输入框下方显示当前会话模型对应供应商的额度；优先读取 Magpie 网关用量卡片。",
+    "detail": "docs/DETAIL.md"
+  }
+}

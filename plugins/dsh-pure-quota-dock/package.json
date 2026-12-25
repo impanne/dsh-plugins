@@ -1,0 +1,61 @@
+{
+  "name": "dsh-pure-quota-dock",
+  "version": "0.3.0",
+  "description": "Composer dock pill for the current session's provider quota: Magpie gateway cards plus official routes (DeepSeek, Z.AI, MiniMax, Qwen token plan).",
+  "license": "Apache-2.0",
+  "author": "Panne (https://github.com/impanne)",
+  "homepage": "https://github.com/impanne/dsh-plugins/tree/main/plugins/dsh-pure-quota-dock#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/impanne/dsh-plugins.git",
+    "directory": "plugins/dsh-pure-quota-dock"
+  },
+  "bugs": "https://github.com/impanne/dsh-plugins/issues",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-pure",
+    "deepseek-harness",
+    "quota",
+    "composer-dock"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "scripts": {
+    "verify": "node scripts/check-icons.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  }
+}

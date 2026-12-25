@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Provider quota dock",
+    "description": "Shows the current session model vendor quota under the composer, preferring Magpie gateway cards.",
+    "detail": "docs/DETAIL.md"
+  }
+}
