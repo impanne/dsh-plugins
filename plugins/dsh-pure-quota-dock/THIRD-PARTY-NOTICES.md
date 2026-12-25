@@ -66,14 +66,19 @@ public domain under CC0-1.0 (no attribution required; recorded here for provenan
 |---|---|---|---|
 | `minimax` | MiniMax | 16.41.0 | `icons/minimax.svg` |
 
-## asvg.app — ZCode logomark
+## ZCode logomark (Z.ai / Zhipu)
 
 | `ICONS` key | Brand | Retrieved from | Local file |
 |---|---|---|---|
-| `zcode` | ZCode (Z.ai / Zhipu) | <https://asvg.app/assets/svg/zcode/zcode-logomark-mono.svg> | `icons/zcode-logomark-mono.svg` |
+| `zcode` | ZCode (Z.ai / Zhipu) | <https://zcode.z.ai/cn> — inline header `<svg viewBox="0 0 256 218">` | `icons/zcode.svg` |
 
-The local copy is byte-identical to the file served by asvg.app (SHA-256
-`f35601dc935490f609317f98f55bf2d2df6adec88be9ea10ac137faa31b625e2`, re-verified 2026-12-25).
-asvg.app publishes no license statement for its brand files; the mark itself belongs to Z.ai.
-The official ZCode application repository, [zai-org/ZCode](https://github.com/zai-org/ZCode),
-is Apache-2.0 and ships its own logo assets.
+`icons/zcode.svg` is the official site's inline header logo with its `class`
+attribute dropped; viewBox and path data are unchanged (SHA-256 of the stored file
+`e331e381e78498b6594cf63ce63314b29c915db5fc26d52b9e462494bc02e995`, retrieved 2026-12-25).
+The same path data had earlier been fetched from asvg.app
+(`zcode-logomark-mono.svg`, SHA-256 `f35601dc…`); both copies were compared on
+2026-12-25 and are identical, so no glyph change was needed — only the recorded source.
+The mark belongs to Z.ai / Zhipu and is used here solely to identify the vendor.
+The official application repository, [zai-org/ZCode](https://github.com/zai-org/ZCode),
+is Apache-2.0 and ships the same mark as raster app icons (`public/logo/icons/*.png`,
+`public/icon_512@2x.png`); it publishes no SVG version.

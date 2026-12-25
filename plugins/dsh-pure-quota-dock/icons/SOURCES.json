@@ -57,13 +57,14 @@
       "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/qoder.svg"
     },
     "zcode": {
-      "file": "zcode-logomark-mono.svg",
-      "brand": "ZCode (Z.ai)",
-      "source": "asvg.app",
-      "license": "no license statement found on asvg.app; mark belongs to Z.ai (Zhipu). The official zai-org/ZCode repository is Apache-2.0 and ships its own logo assets.",
-      "url": "https://asvg.app/assets/svg/zcode/zcode-logomark-mono.svg",
-      "sha256": "f35601dc935490f609317f98f55bf2d2df6adec88be9ea10ac137faa31b625e2",
-      "verified": "2026-12-25"
+      "file": "zcode.svg",
+      "brand": "ZCode (Z.ai / Zhipu)",
+      "source": "ZCode official website header logo (inline <svg> in https://zcode.z.ai/cn)",
+      "license": "Brand mark of Z.ai / Zhipu, used only to identify the vendor. The site publishes no separate license statement; the official application repository zai-org/ZCode is Apache-2.0 and ships the same mark as raster app icons (no SVG there).",
+      "url": "https://zcode.z.ai/cn",
+      "sha256": "e331e381e78498b6594cf63ce63314b29c915db5fc26d52b9e462494bc02e995",
+      "verified": "2026-12-25",
+      "comment": "Stored copy = the site's inline <svg> with its class attribute dropped (viewBox and path data unchanged). Same path data as the earlier asvg.app copy zcode-logomark-mono.svg (sha256 f35601dc935490f609317f98f55bf2d2df6adec88be9ea10ac137faa31b625e2); compared 2026-12-25."
     },
     "zai": {
       "file": "zai.svg",
