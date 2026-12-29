@@ -214,3 +214,14 @@ pill 正确显示 `Other Models`（86%），而非 `Cursor Models`（99%）。�
 
 - Cursor pill 显示 `Other Models` 用量（第三方模型池），不再是 `Cursor Models`。
 - 串联窗口不再跳档：5h 到 100% 时显示 5h 100%，不会显示 7d。
+
+---
+
+## 修订附记（2026-12-29）
+
+本文保留当日设计原文。串联组选窗规则已按用户拍板改为**方案 B（最短窗常驻 + 越线升格）**：
+最短时间窗（5h）常驻主显；更长窗 ≥70% 越线并列进 pill（`5h 1% · 7d 80%`）；
+更长窗**耗尽接管**主窗位。本文「取 used 最高者，永不跳过」一段与验收示例属历史口径，
+现行规则以 `docs/DETAIL.md`「pill 预览自适应选档」为准。实现位置：
+`client.js` `primaryWindows`/`summaryLabelOf`（`SERIES_ESCALATE_AT = 70`）、
+`index.js` `projectZaiQuota`（`ZAI_ESCALATE_AT = 70`），两端口径一致。

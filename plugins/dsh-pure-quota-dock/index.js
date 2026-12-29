@@ -841,27 +841,40 @@ function projectZaiQuota(body, providerId, source) {
     })
   }
 
-  // 5h and 7d are rolling windows over the SAME allowance: whichever hits 100%
-  // first blocks the plan right now. So surface the most-consumed time window
-  // and never skip a spent one — jumping to a roomier 7d would imply the plan
-  // still works when it does not. MCP is a separate pool, so it is only used
-  // when there is no time window at all.
+  // 5h and 7d are rolling windows over the SAME allowance (AND-ed): the
+  // shortest window is the most direct current-usage gauge, so it is the
+  // standing lead. A longer window joins the label once it crosses the warn
+  // line (>= 70%), and a spent longer window takes the lead outright —
+  // jumping to a roomier window would imply the plan still works when it
+  // does not. MCP is a separate pool, so it is only used when there is no
+  // time window at all.
+  const ZAI_SERIES_HOURS = { '5h': 5, '7d': 24 * 7 }
+  const ZAI_ESCALATE_AT = 70
   const zaiSeries = windows.filter((w) => w.name === '5h' || w.name === '7d')
   const zaiPools = windows.filter((w) => w.name !== '5h' && w.name !== '7d')
   const zaiUsedOf = (w) => (w.usedPercent != null && Number.isFinite(w.usedPercent) ? w.usedPercent : -1)
-  const zaiSeriesRanked = zaiSeries.slice().sort((a, b) => zaiUsedOf(b) - zaiUsedOf(a))
-  const primary = zaiSeriesRanked[0]
+  const zaiSpent = (w) => (w.usedPercent != null && w.usedPercent >= 100)
+    || (w.remaining != null && w.remaining <= 0)
+  const zaiSeriesRanked = zaiSeries.slice().sort((a, b) =>
+    ((ZAI_SERIES_HOURS[a.name] || 1e9) - (ZAI_SERIES_HOURS[b.name] || 1e9)))
+  const zaiLeadAt = zaiSeriesRanked.findIndex((w) => zaiSpent(w))
+  const zaiLeadStart = zaiLeadAt >= 0 ? zaiLeadAt : 0
+  const primary = zaiSeriesRanked[zaiLeadStart]
     || zaiPools.slice().sort((a, b) => zaiUsedOf(b) - zaiUsedOf(a))[0]
     || windows[0]
-  let summaryLabel = primary?.name || 'ok'
-  if (primary) {
-    if (primary.name === 'MCP' && primary.remaining != null && primary.total != null) {
-      summaryLabel = `MCP ${primary.remaining}/${primary.total}`
-    } else if (primary.usedPercent != null) {
-      summaryLabel = `${primary.name} ${Math.round(primary.usedPercent)}%`
-    } else if (primary.remaining != null && primary.total != null) {
-      summaryLabel = `${primary.name} ${primary.remaining}/${primary.total}`
-    }
+  const zaiLabelOf = (w) => {
+    if (w.name === 'MCP' && w.remaining != null && w.total != null) return `MCP ${w.remaining}/${w.total}`
+    if (w.usedPercent != null) return `${w.name} ${Math.round(w.usedPercent)}%`
+    if (w.remaining != null && w.total != null) return `${w.name} ${w.remaining}/${w.total}`
+    return w.name || 'ok'
+  }
+  const zaiEscalated = zaiSeriesRanked
+    .filter((w) => w !== primary && w.usedPercent != null && w.usedPercent >= ZAI_ESCALATE_AT)
+  let summaryLabel = zaiLabelOf(primary)
+  if (zaiEscalated.length && zaiSeriesRanked[zaiLeadStart] === primary) {
+    const parts = [zaiLabelOf(primary)].concat(zaiEscalated.map((w) => zaiLabelOf(w)))
+    const joined = parts.filter((part, at) => part && parts.indexOf(part) === at).join(' · ')
+    if (joined) summaryLabel = joined
   }
 
   return {

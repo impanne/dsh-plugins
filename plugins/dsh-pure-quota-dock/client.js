@@ -447,7 +447,7 @@ window.__ModuleLoader__.load({
   font-size:10px;font-weight:700;letter-spacing:-.02em;color:var(--dsw-alias-label-secondary);
 }
 .dpqd-ring{width:14px;height:14px;flex:none}
-.dpqd-label{min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:7.5em}
+.dpqd-label{min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:12em}
 .dpqd-tip{
   position:absolute;right:0;bottom:calc(100% + 8px);z-index:1100;
   box-sizing:border-box;min-width:min(300px, calc(100vw - 24px));max-width:min(360px, calc(100vw - 24px));
@@ -1008,13 +1008,18 @@ window.__ModuleLoader__.load({
     //
     //  * series (5h / 7d / 30d) — rolling time windows over the same allowance.
     //    They are AND-ed: whichever hits 100% first blocks the vendor right now.
-    //    So we always surface the most-consumed one and NEVER skip a spent
-    //    window — skipping it to a roomier 7d would falsely imply availability.
+    //    The shortest window is the most direct current-usage gauge, so it is
+    //    the standing lead. A longer window escalates into the pill once it
+    //    crosses the warn line (SERIES_ESCALATE_AT), and a spent longer window
+    //    takes the lead outright — skipping it to a roomier window would
+    //    falsely imply availability.
     //
     //  * pools (credits, model pools, MCP calls) — separate allowances that can
     //    be spent independently. These are alternatives, so a fully spent pool
     //    is skipped in favour of one that still has headroom.
     const SERIES_LABELS = new Set(['5h', '7d', '30d']);
+    const SERIES_DURATION_H = { '5h': 5, '7d': 24 * 7, '30d': 24 * 30 };
+    const SERIES_ESCALATE_AT = 70;
 
     function primaryWindows(card, model) {
       const all = Array.isArray(card?.windows) ? card.windows : [];
@@ -1036,15 +1041,20 @@ window.__ModuleLoader__.load({
       const series = ranked.filter((x) => SERIES_LABELS.has(x.label));
       const pools = ranked.filter((x) => !SERIES_LABELS.has(x.label));
 
-      // The binding series window is the most consumed one; a spent window sorts
-      // first, which is exactly what should be shown when the vendor is blocked.
-      const seriesOrdered = series.slice().sort((a, b) => {
-        const ua = a.used == null ? -1 : a.used;
-        const ub = b.used == null ? -1 : b.used;
-        return (ub - ua) || (a.index - b.index);
-      });
-      const lead = seriesOrdered.slice(0, 1);
-      const restSeries = seriesOrdered.slice(1);
+      // Escalation scheme: order series by duration; lead with the first
+      // spent window (else the shortest); every longer series at/above the
+      // warn line is flagged `escalated` and joins the pill text via
+      // summaryLabelOf. The rest stay panel-only.
+      const seriesOrdered = series.slice().sort((a, b) =>
+        ((SERIES_DURATION_H[a.label] || 1e9) - (SERIES_DURATION_H[b.label] || 1e9))
+          || (a.index - b.index));
+      const leadAt = seriesOrdered.findIndex((x) => x.depleted);
+      const leadStart = leadAt >= 0 ? leadAt : 0;
+      const lead = seriesOrdered.slice(leadStart, leadStart + 1);
+      const escalated = seriesOrdered
+        .filter((x) => lead.includes(x) === false && x.used != null && x.used >= SERIES_ESCALATE_AT);
+      for (const x of escalated) x.escalated = true;
+      const restSeries = seriesOrdered.filter((x) => lead.includes(x) === false && x.escalated !== true);
 
       // Pool windows are alternatives: skip a spent one so the pill reports the
       // pool that can still serve requests.
@@ -1052,8 +1062,8 @@ window.__ModuleLoader__.load({
       const poolOrdered = poolAlive.length ? poolAlive : pools;
       const spentPools = pools.filter((x) => x.depleted && poolAlive.includes(x) === false);
 
-      // Series first: when one of them is spent it alone explains the outage.
-      return lead.concat(poolOrdered, restSeries, spentPools);
+      // Lead + escalated series first, then pools, then the panel-only rest.
+      return lead.concat(escalated, poolOrdered, restSeries, spentPools);
     }
 
     function usedTone(used) {
@@ -1136,6 +1146,20 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // Pill text: the lead window plus any escalated longer series, e.g.
+    // `5h 1% · 7d 80%`. Items are flagged `escalated` by primaryWindows.
+    function summaryLabelOf(windows) {
+      const primary = windows[0];
+      if (!primary) return null;
+      const picks = windows.filter((x) => x === primary || x.escalated === true);
+      const parts = picks.map((x) => {
+        if (x.w?.unlimited === true) return `${x.label} ${t('unlimited')}`;
+        const shown = windowDisplayText(x.w);
+        return shown ? `${x.label} ${shown}` : x.label;
+      });
+      return parts.filter(Boolean).join(' · ') || null;
+    }
+
     function buildSummary(card, vendor, model) {
       const displayIcon = resolveDisplayIcon(vendor, card);
       const mark = markFor(card?.provider || vendor, displayIcon);
@@ -1144,19 +1168,11 @@ window.__ModuleLoader__.load({
         if (off.kind === 'quota' || Array.isArray(card.windows)) {
           const windows = primaryWindows(card, model);
           const primary = windows[0];
-          // Host summaryLabel wins only when it agrees with the chosen window;
-          // otherwise the adaptive pick would be silently overridden.
+          // Host summaryLabel wins only when it agrees with the chosen lead
+          // window; otherwise the adaptive pick would be silently overridden.
           const hostLabel = str(off.summaryLabel) ? off.summaryLabel : null;
           const hostAgrees = hostLabel && primary && hostLabel.indexOf(primary.label) === 0;
-          const label = hostAgrees
-            ? hostLabel
-            : (primary
-              ? (primary.w?.unlimited === true
-                ? `${primary.label} ${t('unlimited')}`
-                : (windowDisplayText(primary.w)
-                  ? `${primary.label} ${windowDisplayText(primary.w)}`
-                  : primary.label))
-              : mark.label);
+          const label = hostAgrees ? hostLabel : (summaryLabelOf(windows) || mark.label);
           return {
             vendor: card.provider || vendor || 'deepseek',
             mark,
@@ -1181,22 +1197,13 @@ window.__ModuleLoader__.load({
         };
       }
       const windows = primaryWindows(card, model);
-      const primary = windows[0];
-      let label = mark.label;
-      if (primary) {
-        if (primary.w?.unlimited === true) {
-          label = `${primary.label} ${t('unlimited')}`;
-        } else {
-          const shown = windowDisplayText(primary.w);
-          label = shown ? `${primary.label} ${shown}` : primary.label;
-        }
-      }
+      const label = summaryLabelOf(windows) || mark.label;
       return {
         vendor: card?.provider || vendor,
         mark,
         label,
         text: `${mark.label} · ${label}`,
-        used: primary?.used ?? null,
+        used: windows[0]?.used ?? null,
         windows,
         displayIcon,
       };
