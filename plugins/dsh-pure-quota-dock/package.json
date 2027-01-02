@@ -1,6 +1,6 @@
 {
   "name": "dsh-pure-quota-dock",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Composer dock pill for the current session's provider quota: Magpie gateway cards plus official routes (DeepSeek, Z.AI, MiniMax, Qwen token plan).",
   "license": "Apache-2.0",
   "author": "Panne (https://github.com/impanne)",
@@ -56,6 +56,6 @@
     }
   },
   "engines": {
-    "dsh": "^0.3.0-rc.5"
+    "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.2"
   }
 }
